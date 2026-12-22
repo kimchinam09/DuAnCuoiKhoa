@@ -1,3 +1,5 @@
+import type { Room } from '../types/models'
+
 export type AmenityKey = 'mayGiat' | 'banLa' | 'tivi' | 'dieuHoa' | 'wifi' | 'bep' | 'doXe' | 'hoBoi' | 'banUi'
 
 export const AMENITIES: { key: AmenityKey; label: string }[] = [
@@ -11,3 +13,6 @@ export const AMENITIES: { key: AmenityKey; label: string }[] = [
   { key: 'hoBoi', label: 'Hồ bơi' },
   { key: 'banUi', label: 'Bàn ủi' },
 ]
+
+export const formatAmenities = (room: Room) =>
+  AMENITIES.filter(({ key }) => room[key]).map(({ label }) => label).join(' · ')

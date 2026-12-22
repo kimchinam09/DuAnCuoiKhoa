@@ -50,7 +50,7 @@ const LocationForm = ({ item, onSaved, onCancel }: LocationFormProps) => {
   const field = bindField(formik)
 
   return (
-    <form onSubmit={formik.handleSubmit} noValidate className="grid gap-4">
+    <form onSubmit={formik.handleSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
       <FormField label="Tên vị trí" {...field('tenViTri')} />
       <FormField label="Tỉnh thành" {...field('tinhThanh')} />
       <FormField label="Quốc gia" {...field('quocGia')} />

@@ -25,6 +25,7 @@ const RoomResults = ({ locationId }: { locationId: number }) => {
   const [requestedPage, setPage] = useState(1)
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [pagedGuests, setPagedGuests] = useState(query.guests)
+  const [isMapOpen, setIsMapOpen] = useState(true)
   const instantBook = useInstantBook(query)
 
   if (pagedGuests !== query.guests) {
@@ -63,10 +64,15 @@ const RoomResults = ({ locationId }: { locationId: number }) => {
   }
 
   return (
-    <div className="container-page grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+    <div className={`container-page grid gap-8 py-8 ${isMapOpen ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]' : ''}`}>
       <section className="min-w-0">
         {isReady && <p className="text-sm text-muted">{filtered.length} chỗ ở{dateText}</p>}
-        <h1 className="mb-5 mt-1 text-3xl font-semibold">{location ? `Chỗ ở tại ${location.tenViTri}` : 'Chỗ ở'}</h1>
+        <div className="mb-5 mt-1 flex items-center justify-between gap-4">
+          <h1 className="text-3xl font-semibold">{location ? `Chỗ ở tại ${location.tenViTri}` : 'Chỗ ở'}</h1>
+          {!isMapOpen && (
+            <button type="button" className="btn-outline hidden shrink-0 lg:inline-flex" onClick={() => setIsMapOpen(true)}>Hiện bản đồ</button>
+          )}
+        </div>
         <RoomFilters values={filters} isInstantBook={instantBook.isOn} onChange={changeFilters} onToggleInstantBook={toggleInstantBook} />
         {isLoading && <Spinner />}
         {!isLoading && error && <div className="mt-6"><ErrorState message={error} onRetry={reload} /></div>}
@@ -91,7 +97,7 @@ const RoomResults = ({ locationId }: { locationId: number }) => {
           </div>
         )}
       </section>
-      {location && <RoomMap query={formatLocation(location)} />}
+      {location && <RoomMap query={formatLocation(location)} isOpen={isMapOpen} onCollapse={() => setIsMapOpen(false)} />}
     </div>
   )
 }

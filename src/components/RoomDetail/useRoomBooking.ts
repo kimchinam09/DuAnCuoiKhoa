@@ -48,9 +48,9 @@ export const useRoomBooking = (room: Room, initial: BookingDraft) => {
   const maxGuests = Math.max(1, room.khach)
   const nights = checkIn && checkOut ? countNights(checkIn, checkOut) : 0
 
-  const changeCheckIn = (value: string) => {
-    setCheckIn(value)
-    if (checkOut && checkOut <= value) setCheckOut('')
+  const setDates = (nextCheckIn: string, nextCheckOut: string) => {
+    setCheckIn(nextCheckIn)
+    setCheckOut(nextCheckOut)
   }
 
   const redirectToLogin = () => {
@@ -75,8 +75,7 @@ export const useRoomBooking = (room: Room, initial: BookingDraft) => {
     try {
       const created = await createBooking(payload)
       bookingsState.setData((list) => [...list, { ...payload, id: created?.id ?? Date.now() }])
-      setCheckIn('')
-      setCheckOut('')
+      setDates('', '')
       toast.success('Đặt phòng thành công!', {
         action: { label: 'Xem chuyến đi', onClick: () => navigate('/profile') },
       })
@@ -98,11 +97,11 @@ export const useRoomBooking = (room: Room, initial: BookingDraft) => {
     isCheckingBookings: bookingsState.isLoading,
     bookingsError: bookingsState.error,
     reloadBookings: bookingsState.reload,
+    bookings,
     price: calculatePrice(room.giaTien, nights),
     dateError: getBookingDateError(bookings, checkIn, checkOut),
     upcomingBookings: getUpcomingBookings(bookings, today),
-    changeCheckIn,
-    setCheckOut,
+    setDates,
     setGuests,
     submit,
   }

@@ -1,10 +1,9 @@
 import type { FormEvent } from 'react'
-import { toast } from 'sonner'
 import type { Room } from '../../types/models'
 import { formatApiDate, type BookingDraft } from '../../utils/booking'
-import { addDays, toDateInput } from '../../utils/date'
 import { formatPrice } from '../../utils/format'
 import { FlagIcon } from '../Icons'
+import DateRangePicker from './DateRangePicker'
 import GuestStepper from './GuestStepper'
 import RatingBadge from './RatingBadge'
 import { useRoomBooking } from './useRoomBooking'
@@ -17,9 +16,6 @@ interface BookingCardProps {
   initial: BookingDraft
 }
 
-const dateBoxClass = 'block min-w-0 px-3 py-2 transition focus-within:bg-soft'
-const dateInputClass = 'w-full bg-transparent text-sm outline-none'
-
 const getSubmitLabel = (isSubmitting: boolean, isChecking: boolean) => {
   if (isSubmitting) return 'Đang đặt phòng...'
   return isChecking ? 'Đang kiểm tra lịch trống...' : 'Đặt phòng'
@@ -29,7 +25,6 @@ const BookingCard = ({ id, room, rating, reviewCount, initial }: BookingCardProp
   const booking = useRoomBooking(room, initial)
   const { price, nights } = booking
   const isBlocked = booking.isSubmitting || booking.isCheckingBookings || Boolean(booking.bookingsError)
-  const minCheckOut = toDateInput(addDays(new Date(`${booking.checkIn || booking.today}T00:00`), 1))
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -51,28 +46,13 @@ const BookingCard = ({ id, room, rating, reviewCount, initial }: BookingCardProp
       </div>
 
       <div className="mt-6 rounded-xl border border-muted">
-        <div className="grid grid-cols-2 divide-x divide-muted border-b border-muted">
-          <label className={`${dateBoxClass} rounded-tl-xl`}>
-            <span className="block text-[10px] font-bold uppercase">Nhận phòng</span>
-            <input
-              type="date"
-              className={dateInputClass}
-              min={booking.today}
-              value={booking.checkIn}
-              onChange={(event) => booking.changeCheckIn(event.target.value)}
-            />
-          </label>
-          <label className={`${dateBoxClass} rounded-tr-xl`}>
-            <span className="block text-[10px] font-bold uppercase">Trả phòng</span>
-            <input
-              type="date"
-              className={dateInputClass}
-              min={minCheckOut}
-              value={booking.checkOut}
-              onChange={(event) => booking.setCheckOut(event.target.value)}
-            />
-          </label>
-        </div>
+        <DateRangePicker
+          checkIn={booking.checkIn}
+          checkOut={booking.checkOut}
+          today={booking.today}
+          bookings={booking.bookings}
+          onChange={booking.setDates}
+        />
         <GuestStepper value={booking.guests} max={booking.maxGuests} onChange={booking.setGuests} />
       </div>
       {booking.dateError && (
@@ -124,10 +104,10 @@ const BookingCard = ({ id, room, rating, reviewCount, initial }: BookingCardProp
       )}
       <button
         type="button"
-        className="mx-auto mt-5 flex min-h-10 items-center gap-2 text-sm text-muted underline transition hover:text-ink"
-        onClick={() => toast.success('Cảm ơn bạn đã báo cáo')}
+        className="mx-auto mt-5 flex min-h-10 items-center gap-2 text-sm text-muted disabled:cursor-not-allowed disabled:opacity-60"
+        disabled
       >
-        <FlagIcon width={14} height={14} /> Báo cáo nhà/phòng cho thuê này
+        <FlagIcon width={14} height={14} /> Báo cáo nhà/phòng cho thuê này (chưa hỗ trợ)
       </button>
     </form>
   )

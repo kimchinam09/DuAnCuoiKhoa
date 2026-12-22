@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import { useClickOutside } from '../../hooks/useClickOutside'
 import type { Location } from '../../types/models'
 import { formatLocation, normalizeText } from '../../utils/format'
-import { MapPinIcon } from '../Icons'
+import { CloseIcon, MapPinIcon } from '../Icons'
 
 interface LocationPickerProps {
   locations: Location[]
@@ -17,6 +17,7 @@ const MAX_OPTIONS = 8
 
 const LocationPicker = ({ locations, error, text, onTextChange, onSelect, isCompact = false }: LocationPickerProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
@@ -35,6 +36,13 @@ const LocationPicker = ({ locations, error, text, onTextChange, onSelect, isComp
   const choose = (location: Location) => {
     onSelect(location)
     setIsOpen(false)
+  }
+
+  const clearText = () => {
+    onTextChange('')
+    setActiveIndex(-1)
+    setIsOpen(true)
+    inputRef.current?.focus()
   }
 
   const moveActive = (step: number) => {
@@ -58,9 +66,10 @@ const LocationPicker = ({ locations, error, text, onTextChange, onSelect, isComp
 
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1">
-      <label className={`flex flex-col px-4 py-2 ${isCompact ? '' : 'lg:px-8'}`}>
+      <label className={`flex flex-col px-4 py-2 ${isCompact ? '' : 'lg:px-8'} ${text ? 'pr-12 lg:pr-12' : ''}`}>
         {!isCompact && <span className="text-xs font-semibold">Địa điểm</span>}
         <input
+          ref={inputRef}
           type="text"
           value={text}
           placeholder="Bạn sắp đi đâu?"
@@ -83,6 +92,17 @@ const LocationPicker = ({ locations, error, text, onTextChange, onSelect, isComp
           onKeyDown={handleKeyDown}
         />
       </label>
+      {text && (
+        <button
+          type="button"
+          aria-label="Xóa địa điểm"
+          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-soft transition hover:bg-line"
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={clearText}
+        >
+          <CloseIcon width={12} height={12} />
+        </button>
+      )}
       {isOpen && (
         <ul
           id={listId}

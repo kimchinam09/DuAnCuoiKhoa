@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Room } from '../../types/models'
 import { formatPrice } from '../../utils/format'
-import { HeartIcon } from '../Icons'
 import SafeImage from '../SafeImage'
-import { AMENITIES } from '../../utils/amenities'
+import SaveRoomButton from '../SaveRoomButton'
+import { formatAmenities } from '../../utils/amenities'
 
 interface RoomCardProps {
   room: Room
@@ -13,8 +12,7 @@ interface RoomCardProps {
 }
 
 const RoomCard = ({ room, provinceName, search }: RoomCardProps) => {
-  const [isLiked, setIsLiked] = useState(false)
-  const amenities = AMENITIES.filter(({ key }) => room[key]).map(({ label }) => label)
+  const amenities = formatAmenities(room)
 
   return (
     <article className="relative flex flex-col gap-4 border-b border-line py-6 md:flex-row">
@@ -30,20 +28,12 @@ const RoomCard = ({ room, provinceName, search }: RoomCardProps) => {
         <p className="text-sm text-muted">
           {room.khach} khách · {room.phongNgu} phòng ngủ · {room.giuong} giường · {room.phongTam} phòng tắm
         </p>
-        {amenities.length > 0 && <p className="text-sm text-muted">{amenities.join(' · ')}</p>}
+        {amenities && <p className="text-sm text-muted">{amenities}</p>}
         <p className="mt-4 text-right md:mt-auto">
           <span className="text-lg font-semibold">{formatPrice(room.giaTien)}</span> / đêm
         </p>
       </div>
-      <button
-        type="button"
-        aria-label="Yêu thích"
-        aria-pressed={isLiked}
-        onClick={() => setIsLiked((value) => !value)}
-        className="absolute right-0 top-6 z-10 flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-soft max-md:right-2 max-md:top-8 max-md:bg-white/90"
-      >
-        <HeartIcon className={isLiked ? 'text-primary' : ''} fill={isLiked ? 'currentColor' : 'none'} />
-      </button>
+      <SaveRoomButton roomId={room.id} className="right-0 top-6 max-md:right-2 max-md:top-8 max-md:bg-white/90" />
     </article>
   )
 }

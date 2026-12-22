@@ -69,7 +69,7 @@ const RoomDetailContent = ({ roomId }: { roomId: number }) => {
 
   return (
     <div className="container-page animate-fade-in pt-6 pb-32 lg:pb-16">
-      <RoomHeader name={room.tenPhong} locationId={room.maViTri} rating={rating} reviewCount={comments.data.length} />
+      <RoomHeader roomId={room.id} name={room.tenPhong} locationId={room.maViTri} rating={rating} reviewCount={comments.data.length} />
       <RoomGallery src={room.hinhAnh} alt={room.tenPhong} />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,58fr)_minmax(0,36fr)] lg:gap-[6%]">

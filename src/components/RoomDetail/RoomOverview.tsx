@@ -1,16 +1,30 @@
-import { useState } from 'react'
-import { toast } from 'sonner'
+import { useCallback, useState } from 'react'
 import type { Room } from '../../types/models'
 import Avatar from '../Avatar'
+import Modal from '../Modal'
 import { AwardIcon, CalendarIcon, HomeIcon, SparklesIcon } from '../Icons'
 
 const DESCRIPTION_LIMIT = 300
+// shortcut: only the first 1500 characters are translated to keep the URL short, use a translate API for longer text.
+const TRANSLATE_LIMIT = 1500
+
+const getTranslateUrl = (text: string) =>
+  `https://translate.google.com/?${new URLSearchParams({ sl: 'auto', tl: 'vi', op: 'translate', text: text.slice(0, TRANSLATE_LIMIT) })}`
+
+const CLEANING_TITLE = 'Vệ sinh tăng cường'
+const CLEANING_STEPS = [
+  'Chuẩn bị: thông gió phòng và dùng dụng cụ vệ sinh sạch.',
+  'Làm sạch: quét bụi, hút bụi, lau sàn và giặt đồ vải.',
+  'Khử trùng: xử lý các bề mặt hay chạm vào như tay nắm cửa, công tắc đèn.',
+  'Kiểm tra: rà soát từng phòng theo danh sách.',
+  'Sắp xếp lại: thay đồ dùng mới và chuẩn bị phòng cho khách tiếp theo.',
+]
 
 const highlights = [
   { icon: HomeIcon, title: 'Toàn bộ nhà', text: 'Bạn sẽ có chung cư cao cấp cho riêng mình.' },
   {
     icon: SparklesIcon,
-    title: 'Vệ sinh tăng cường',
+    title: CLEANING_TITLE,
     text: 'Chủ nhà này đã cam kết thực hiện quy trình vệ sinh tăng cường 5 bước của Airbnb.',
   },
   {
@@ -23,6 +37,8 @@ const highlights = [
 
 const RoomOverview = ({ room }: { room: Room }) => {
   const [isExpanded, setIsExpanded] = useState(false)
+  const [isCleaningOpen, setIsCleaningOpen] = useState(false)
+  const closeCleaning = useCallback(() => setIsCleaningOpen(false), [])
   const description = room.moTa?.trim() || 'Chủ nhà chưa cập nhật mô tả cho chỗ ở này.'
   const isLong = description.length > DESCRIPTION_LIMIT
 
@@ -44,16 +60,27 @@ const RoomOverview = ({ room }: { room: Room }) => {
             <Icon width={24} height={24} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">{title}</p>
-              {text && <p className="mt-0.5 text-sm text-muted">{text}</p>}
+              {text && (
+                <p className="mt-0.5 text-sm text-muted">
+                  {text}
+                  {title === CLEANING_TITLE && (
+                    <button type="button" className="ml-1 font-semibold text-ink underline" onClick={() => setIsCleaningOpen(true)}>
+                      Hiển thị thêm
+                    </button>
+                  )}
+                </p>
+              )}
             </div>
           </li>
         ))}
       </ul>
 
       <section className="border-b border-line py-8">
-        <button type="button" className="btn-outline mb-4" onClick={() => toast.info('Nội dung đã ở Tiếng Việt')}>
-          Dịch sang Tiếng Việt
-        </button>
+        {room.moTa?.trim() && (
+          <a href={getTranslateUrl(description)} target="_blank" rel="noopener noreferrer" className="btn-outline mb-4 inline-flex">
+            Dịch sang Tiếng Việt
+          </a>
+        )}
         <p className={`whitespace-pre-line leading-relaxed ${isExpanded ? '' : 'line-clamp-4'}`}>{description}</p>
         {isLong && (
           <button
@@ -66,6 +93,11 @@ const RoomOverview = ({ room }: { room: Room }) => {
           </button>
         )}
       </section>
+      <Modal title={CLEANING_TITLE} isOpen={isCleaningOpen} onClose={closeCleaning}>
+        <ol className="list-decimal space-y-3 pl-5">
+          {CLEANING_STEPS.map((step) => <li key={step}>{step}</li>)}
+        </ol>
+      </Modal>
     </>
   )
 }

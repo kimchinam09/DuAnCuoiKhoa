@@ -3,15 +3,13 @@ import { toast } from 'sonner'
 import BookedRooms from '../components/Profile/BookedRooms'
 import EditProfileModal from '../components/Profile/EditProfileModal'
 import ProfileCard from '../components/Profile/ProfileCard'
-import { StarIcon } from '../components/Icons'
+import UserReviews from '../components/Profile/UserReviews'
 import Spinner from '../components/Spinner'
 import { useFetch } from '../hooks/useFetch'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { setUserLogin } from '../redux/reducers/userReducer'
 import { getUserById } from '../services/userService'
 import type { User } from '../types/models'
-
-const CURRENT_YEAR = new Date().getFullYear()
 
 const Profile = () => {
   const dispatch = useAppDispatch()
@@ -38,7 +36,6 @@ const Profile = () => {
       <ProfileCard user={user} onUserChange={handleUserChange} />
       <div className="min-w-0 lg:col-span-2">
         <h1 className="break-words text-3xl font-semibold">Xin chào, tôi là {user.name}</h1>
-        <p className="mt-1 text-sm text-muted">Bắt đầu tham gia vào {CURRENT_YEAR}</p>
         <button
           type="button"
           className="mt-4 inline-flex min-h-10 items-center font-semibold underline transition hover:text-muted"
@@ -46,17 +43,7 @@ const Profile = () => {
         >
           Chỉnh sửa hồ sơ
         </button>
-        <p className="mt-4 flex items-center gap-1.5 font-semibold">
-          <StarIcon width="1em" height="1em" className="text-primary" /> 0 đánh giá
-        </p>
-        <hr className="my-6 border-line" />
-        <button
-          type="button"
-          className="inline-flex min-h-10 items-center font-semibold underline transition hover:text-muted"
-          onClick={() => toast.info('Bạn chưa có đánh giá nào')}
-        >
-          Đánh giá của bạn
-        </button>
+        <UserReviews userId={user.id} />
         <BookedRooms userId={user.id} />
       </div>
       {isEditing && <EditProfileModal user={user} isOpen onClose={closeEditor} onSaved={handleUserChange} />}

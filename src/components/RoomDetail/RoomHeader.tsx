@@ -1,12 +1,14 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { useFetch } from '../../hooks/useFetch'
+import { useSavedRoom } from '../../hooks/useSavedRoom'
 import { getLocationById } from '../../services/locationService'
 import type { Location } from '../../types/models'
 import { AwardIcon, HeartIcon, ShareIcon } from '../Icons'
 import RatingBadge from './RatingBadge'
 
 interface RoomHeaderProps {
+  roomId: number
   name: string
   locationId: number
   rating: number
@@ -32,8 +34,8 @@ const shareCurrentPage = async (title: string) => {
 const formatFullLocation = (location: Location | null) =>
   location ? [location.tenViTri, location.tinhThanh, location.quocGia].filter(Boolean).join(', ') : ''
 
-const RoomHeader = ({ name, locationId, rating, reviewCount }: RoomHeaderProps) => {
-  const [isSaved, setIsSaved] = useState(false)
+const RoomHeader = ({ roomId, name, locationId, rating, reviewCount }: RoomHeaderProps) => {
+  const { isSaved, toggleSaved } = useSavedRoom(roomId)
   const fetchLocation = useCallback(() => getLocationById(locationId), [locationId])
   const { data: location } = useFetch<Location | null>(fetchLocation, null)
   const locationText = formatFullLocation(location)
@@ -64,7 +66,7 @@ const RoomHeader = ({ name, locationId, rating, reviewCount }: RoomHeaderProps) 
             type="button"
             className={actionClass}
             aria-pressed={isSaved}
-            onClick={() => setIsSaved((value) => !value)}
+            onClick={toggleSaved}
           >
             <HeartIcon
               width={16}

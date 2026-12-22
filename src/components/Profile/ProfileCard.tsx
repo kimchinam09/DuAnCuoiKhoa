@@ -56,8 +56,8 @@ const ProfileCard = ({ user, onUserChange }: ProfileCardProps) => {
       <section className="rounded-2xl border border-line p-6">
         <h2 className="text-lg font-semibold">Xác minh danh tính</h2>
         <p className="mt-2 text-sm text-muted">Xác thực danh tính của bạn với huy hiệu xác minh danh tính.</p>
-        <button type="button" className="btn-outline mt-4" onClick={() => toast('Tính năng đang được phát triển')}>
-          Nhận huy hiệu
+        <button type="button" className="btn-outline mt-4 disabled:cursor-not-allowed disabled:opacity-60" disabled>
+          Nhận huy hiệu (chưa hỗ trợ)
         </button>
       </section>
 

@@ -8,7 +8,11 @@ export const toDateInput = (date: Date) =>
 
 export const todayInput = () => toDateInput(new Date())
 
-export const addDays = (date: Date, days: number) => new Date(date.getTime() + days * DAY_MS)
+// Moves a "yyyy-mm-dd" value by calendar days.
+export const shiftDay = (value: string, days: number) => {
+  const [year, month, day] = value.split('-').map(Number)
+  return toDateInput(new Date(year, month - 1, day + days))
+}
 
 const startOfDay = (value: string | Date) => {
   const date = new Date(value)

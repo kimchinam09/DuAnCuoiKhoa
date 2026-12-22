@@ -2,11 +2,14 @@ import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useFetch } from '../../hooks/useFetch'
 import { getBookingsByUser } from '../../services/bookingService'
-import { getRoomById } from '../../services/roomService'
+import { getRoomsByIds } from '../../services/roomService'
 import type { Booking, Room } from '../../types/models'
+import { formatAmenities } from '../../utils/amenities'
+import { calculatePrice } from '../../utils/booking'
 import { countNights } from '../../utils/date'
 import { formatDate, formatPrice } from '../../utils/format'
 import EmptyState from '../EmptyState'
+import SaveRoomButton from '../SaveRoomButton'
 
 interface BookedStay {
   booking: Booking
@@ -15,10 +18,7 @@ interface BookedStay {
 
 const loadStays = async (userId: number) => {
   const bookings = await getBookingsByUser(userId)
-  const roomIds = [...new Set(bookings.map((booking) => booking.maPhong))]
-  const results = await Promise.allSettled(roomIds.map(getRoomById))
-  const rooms = new Map<number, Room>()
-  results.forEach((result) => result.status === 'fulfilled' && rooms.set(result.value.id, result.value))
+  const rooms = await getRoomsByIds(bookings.map((booking) => booking.maPhong))
   const stays = bookings.flatMap((booking) => {
     const room = rooms.get(booking.maPhong)
     return room ? [{ booking, room }] : []
@@ -39,26 +39,26 @@ const StaySkeleton = () => (
 
 const StayItem = ({ booking, room }: BookedStay) => {
   const nights = Math.max(1, countNights(booking.ngayDen, booking.ngayDi))
+  const amenities = formatAmenities(room)
   return (
-    <li>
-      <Link
-        to={`/room/${room.id}`}
-        className="flex gap-4 rounded-2xl border border-line p-3 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary"
-      >
-        {room.hinhAnh ? (
-          <img src={room.hinhAnh} alt={room.tenPhong} loading="lazy" className="h-24 w-28 shrink-0 rounded-xl object-cover sm:w-40" />
-        ) : (
-          <div className="h-24 w-28 shrink-0 rounded-xl bg-soft sm:w-40" aria-hidden />
-        )}
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold">{room.tenPhong}</h3>
-          <p className="mt-1 text-sm text-muted">
-            {formatDate(booking.ngayDen)} → {formatDate(booking.ngayDi)} · {nights} đêm
-          </p>
-          <p className="text-sm text-muted">{booking.soLuongKhach} khách</p>
-          <p className="mt-1 font-semibold">{formatPrice(room.giaTien * nights)}</p>
-        </div>
-      </Link>
+    <li className="relative flex gap-4 rounded-2xl border border-line p-3 transition-shadow hover:shadow-md">
+      {room.hinhAnh ? (
+        <img src={room.hinhAnh} alt={room.tenPhong} loading="lazy" className="h-24 w-28 shrink-0 rounded-xl object-cover sm:w-40" />
+      ) : (
+        <div className="h-24 w-28 shrink-0 rounded-xl bg-soft sm:w-40" aria-hidden />
+      )}
+      <div className="min-w-0 flex-1 pr-10">
+        <h3 className="truncate font-semibold">
+          <Link to={`/room/${room.id}`} className="after:absolute after:inset-0 after:rounded-2xl">{room.tenPhong}</Link>
+        </h3>
+        <p className="mt-1 text-sm text-muted">
+          {formatDate(booking.ngayDen)} → {formatDate(booking.ngayDi)} · {nights} đêm
+        </p>
+        <p className="text-sm text-muted">{booking.soLuongKhach} khách</p>
+        {amenities && <p className="text-sm text-muted">{amenities}</p>}
+        <p className="mt-1 font-semibold">{formatPrice(calculatePrice(room.giaTien, nights).total)}</p>
+      </div>
+      <SaveRoomButton roomId={room.id} className="right-2 top-2" />
     </li>
   )
 }
